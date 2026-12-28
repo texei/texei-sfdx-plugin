@@ -12,7 +12,7 @@ import {
   requiredOrgFlagWithDeprecations,
   loglevel,
 } from '@salesforce/sf-plugins-core';
-import { Messages } from '@salesforce/core';
+import { Messages, SfError } from '@salesforce/core';
 import * as puppeteer from 'puppeteer';
 
 // Initialize Messages with the current plugin directory
@@ -86,8 +86,9 @@ export default class Recalculate extends SfCommand<SharingcalcRecalculateResult>
         '#ep > .pbBody > .pbSubsection > .detailList > tbody > .detailRow > td > input[name="rule_recalc"].btn'
       );
     } catch (ex) {
-      // eslint-disable-next-line no-console
-      console.log('Unable to recalculate sharing.', ex.message);
+      this.spinner.stop('Failed.');
+      await browser.close();
+      throw new SfError(`Unable to recalculate sharing. ${ex.message}`);
     }
 
     await navigationPromise;

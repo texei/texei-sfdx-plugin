@@ -70,15 +70,15 @@ export default class Suspend extends SfCommand<SharingcalcSuspendResult> {
       }
     }, flags.timeout);
 
-    // Process operation
-    const result = await this.suspendSharingCalc(flags);
-
-    // Clear timeout handler
-    // @ts-ignore: TODO: working code, but look at TS warning
-    clearTimeout(this.timeoutHandler);
-    this.timeoutHandler = null;
-
-    return { message: result };
+    try {
+      // Process operation
+      return { message: await this.suspendSharingCalc(flags) };
+    } finally {
+      // Clear timeout handler, otherwise it would still be running when the operation fails
+      // @ts-ignore: TODO: working code, but look at TS warning
+      clearTimeout(this.timeoutHandler);
+      this.timeoutHandler = null;
+    }
   }
 
   private async suspendSharingCalc(flags) {
@@ -123,8 +123,9 @@ export default class Suspend extends SfCommand<SharingcalcSuspendResult> {
         );
       }
     } catch (ex) {
-      // eslint-disable-next-line no-console
-      console.log('Unable to suspend sharing.', ex.message);
+      this.spinner.stop('Failed.');
+      await browser.close();
+      throw new SfError(`Unable to suspend sharing. ${ex.message}`);
     }
 
     await navigationPromise;
