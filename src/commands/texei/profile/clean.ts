@@ -1,11 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/restrict-template-expressions */
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable class-methods-use-this */
+
 /* eslint-disable @typescript-eslint/await-thenable */
 /* eslint-disable no-await-in-loop */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
+
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import * as fs from 'node:fs';
 import * as path from 'node:path';

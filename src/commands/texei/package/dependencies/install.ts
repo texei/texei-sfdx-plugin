@@ -4,7 +4,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/restrict-template-expressions */
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
+
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable complexity */
 /* eslint-disable no-await-in-loop */
@@ -99,7 +99,7 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
 
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
     const packageAliases = project.get('packageAliases') || {};
-    if (typeof packageAliases !== undefined) {
+    if (typeof packageAliases !== 'undefined') {
       Object.entries(packageAliases).forEach(([key, value]) => {
         packageAliasesMap[key] = value;
       });
@@ -132,7 +132,7 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
         const dependencies = packageDirectory.dependencies || [];
 
         // TODO: Move all labels to message
-        // eslint-disable-next-line @typescript-eslint/prefer-optional-chain
+
         if (dependencies && dependencies[0] !== undefined) {
           this.log(`Package dependencies found for package directory ${packageDirectory.path}`);
           for (const dependency of dependencies as JsonArray) {
@@ -168,7 +168,7 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
         }
 
         // Removing package from packages flag list --> Used later to log if one of them wasn't found
-        // eslint-disable-next-line @typescript-eslint/prefer-optional-chain
+
         if (packages && packages.has(packageName)) {
           packages.delete(packageName);
         }
@@ -252,7 +252,7 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
         args.push(`${packageInfo.packageVersionId}`);
 
         // INSTALLATION KEY
-        // eslint-disable-next-line @typescript-eslint/prefer-optional-chain
+
         if (installationKeys && installationKeys[i]) {
           args.push('--installation-key');
           args.push(`${installationKeys[i]}`);

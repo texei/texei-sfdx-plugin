@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
   SfCommand,
   Flags,
@@ -53,7 +51,7 @@ export default class Update extends SfCommand<UpdateResult> {
 
     const user = await connection.sobject('User').findOne({ Username: username }, ['Id']);
     if (!user?.Id) {
-      throw new SfError(`User ${username} not found.`);
+      throw new SfError(`User ${username ?? ''} not found.`);
     }
 
     // Any API error is thrown by jsforce, sf library will manage the way to display it

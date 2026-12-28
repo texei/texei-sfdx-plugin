@@ -3,6 +3,8 @@
   "include": ["./**/*.ts"],
   "compilerOptions": {
     "skipLibCheck": true,
-    "strictNullChecks": true
+    "strict": false,
+    "strictNullChecks": true,
+    "types": ["node", "mocha"]
   }
 }

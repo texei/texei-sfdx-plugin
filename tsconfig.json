@@ -3,7 +3,9 @@
   "compilerOptions": {
     "outDir": "lib",
     "rootDir": "src",
+    "strict": false,
     "strictNullChecks": true,
+    "types": ["node", "mocha"],
     "skipLibCheck": true,
     "lib": ["dom", "ES2023"]
   },

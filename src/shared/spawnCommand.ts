@@ -1,4 +1,4 @@
-import spawn from 'cross-spawn';
+import { spawn } from 'cross-spawn';
 
 /**
  * Runs a command without going through a shell, sharing the current terminal.

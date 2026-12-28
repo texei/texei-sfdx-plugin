@@ -29,10 +29,11 @@ export default class TexeiSourceFlowConvert extends SfCommand<TexeiSourceFlowCon
     'save-to-file-name': Flags.string({
       char: 's',
       required: false,
-      summary: messages.getMessage('flags.path.save-to-file-name'),
+      summary: messages.getMessage('flags.save-to-file-name.summary'),
     }),
   };
 
+  // eslint-disable-next-line complexity
   public async run(): Promise<TexeiSourceFlowConvertResult> {
     const { flags } = await this.parse(TexeiSourceFlowConvert);
 

@@ -15,7 +15,7 @@ Name of the Flow to convert
 
 Path of flows folder (default: force-app/main/default/flows)
 
-# flags.path.save-to-file-name
+# flags.save-to-file-name.summary
 
 Name of for new Flow file. If not provided, converted source Flow is overridden
 

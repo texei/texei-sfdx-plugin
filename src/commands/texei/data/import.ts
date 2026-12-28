@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
+
 /* eslint-disable @typescript-eslint/restrict-template-expressions */
 /* eslint-disable @typescript-eslint/restrict-plus-operands */
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
@@ -118,13 +118,12 @@ export default class Import extends SfCommand<ImportResult> {
 
     // Read data file
     const readDir = util.promisify(fs.readdir);
-    // eslint-disable-next-line arrow-body-style
+
     const dataFiles = (await readDir(filesPath, 'utf8'))
       // eslint-disable-next-line arrow-body-style
       .filter((f) => {
         // @ts-ignore: TODO: working code, but look at TS warning
         return !isNaN(f.substr(0, f.indexOf('-')));
-        // eslint-disable-next-line prefer-arrow-callback
       })
       // eslint-disable-next-line prefer-arrow-callback
       .sort(function (a, b) {

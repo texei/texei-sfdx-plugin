@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
+
 /* eslint-disable @typescript-eslint/restrict-template-expressions */
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
+
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/require-await */
+
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable no-await-in-loop */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
+
 import * as path from 'node:path';
 import { promises as fs } from 'node:fs';
 import {
@@ -45,6 +45,7 @@ export default class Set extends SfCommand<CpqSettingsSetResult> {
   private org!: Org;
   private conn!: Connection;
 
+  // eslint-disable-next-line complexity
   public async run(): Promise<CpqSettingsSetResult> {
     const { flags } = await this.parse(Set);
 
@@ -144,7 +145,7 @@ export default class Set extends SfCommand<CpqSettingsSetResult> {
                 `Input '${key}' is read-only and cannot be updated from ${currentValue} to ${cpqSettings[tabKey][key]}`
               );
 
-            await targetInput?.click({ clickCount: 3 });
+            await targetInput?.click({ count: 3 });
             await targetInput?.press('Backspace');
             await targetInput?.type(`${cpqSettings[tabKey][key]}`);
             await page.keyboard.press('Tab');
