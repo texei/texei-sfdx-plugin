@@ -139,7 +139,7 @@ export default class TexeiSourceFlowConvert extends SfCommand<TexeiSourceFlowCon
 
       // Writing the new flow;
       const builder = new XMLBuilder(xmlParserBuilderOptions);
-      const flowXml = builder.build(flowJson) as string;
+      const flowXml = builder.build(flowJson);
 
       if (flags['save-to-file-name']) {
         const newFlowName = flags['save-to-file-name'].endsWith('.flow-meta.xml')

@@ -8,7 +8,7 @@ import {
   loglevel,
 } from '@salesforce/sf-plugins-core';
 import { Messages, SfError } from '@salesforce/core';
-import childProcess = require('child-process-promise');
+import { parseKeyValuePairs } from '../../../shared/keyValueParser.js';
 
 // Initialize Messages with the current plugin directory
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -42,33 +42,28 @@ export default class Update extends SfCommand<UpdateResult> {
   public async run(): Promise<UpdateResult> {
     const { flags } = await this.parse(Update);
 
-    const values = flags.values;
-
-    // this.org is guaranteed because requiresUsername=true, as opposed to supportsUsername
-    const userName = flags['target-org'].getUsername();
-
-    // TODO: update to use jsforce ?
-    // https://jsforce.github.io/document/#update
-    const updateUserCommand = `sf data update record --sobject User --where "UserName=${userName}" --values "${values}" --target-org ${userName}`;
-
-    let result = '';
-    try {
-      const { stdout } = await childProcess.exec(updateUserCommand);
-      result = stdout;
-
-      // Remove line breaks from string
-      result = result.replace(/(\r\n\t|\n|\r\t)/gm, '');
-
-      this.log(result);
-    } catch (error) {
-      result = error.stderr;
-
-      // Remove line breaks from string
-      result = result?.replace(/(\r\n\t|\n|\r\t)/gm, '');
-
-      // Throw an error, sfdx library will manage the way to display it
-      throw new SfError(result);
+    // values is optional, but there is nothing to update without it
+    if (!flags.values) {
+      throw new SfError('No values to update, please use the --values flag.');
     }
+    const values = parseKeyValuePairs(flags.values);
+
+    const connection = flags['target-org'].getConnection(flags['api-version']);
+    const username = flags['target-org'].getUsername();
+
+    const user = await connection.sobject('User').findOne({ Username: username }, ['Id']);
+    if (!user?.Id) {
+      throw new SfError(`User ${username} not found.`);
+    }
+
+    // Any API error is thrown by jsforce, sf library will manage the way to display it
+    const saveResult = await connection.sobject('User').update({ ...values, Id: user.Id });
+    if (!saveResult.success) {
+      throw new SfError(saveResult.errors.map((error) => error.message).join('\n'));
+    }
+
+    const result = `Successfully updated record: ${user.Id}.`;
+    this.log(result);
 
     // Everything went fine, return an object that will be used for --json
     return { org: flags['target-org'].getOrgId(), message: result };

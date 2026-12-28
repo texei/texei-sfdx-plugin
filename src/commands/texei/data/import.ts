@@ -23,8 +23,9 @@ import {
   loglevel,
 } from '@salesforce/sf-plugins-core';
 import { Messages, SfError, Connection } from '@salesforce/core';
-// @ts-ignore: TODO: Looks like types for RecordResult, SuccessResult, ErrorResult, ExecuteOptions are not exported
-import { Record, RecordResult, SuccessResult, ErrorResult, ExecuteOptions, DescribeSObjectResult } from 'jsforce';
+import { Record, DescribeSObjectResult } from '@jsforce/jsforce-node';
+// @ts-ignore: TODO: RecordResult, SuccessResult, ErrorResult and ExecuteOptions are not exported by jsforce
+import type { RecordResult, SuccessResult, ErrorResult, ExecuteOptions } from '@jsforce/jsforce-node';
 
 // Initialize Messages with the current plugin directory
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);

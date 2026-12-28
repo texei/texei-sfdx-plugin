@@ -55,3 +55,4 @@ oclif.manifest.json
 .vscode
 project-scratch-def.json
 hardis-report/
+oclif.lock
