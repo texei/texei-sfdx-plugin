@@ -129,8 +129,21 @@ export default class Set extends SfCommand<CpqSettingsSetResult> {
                 `Input '${key}' is read-only and cannot be updated from ${currentValue} to ${cpqSettings[tabKey][key]}`
               );
 
-            await targetInput?.click();
-            await page.waitForNavigation();
+            // Clicking a checkbox refreshes part of the page with an AJAX request, without any navigation.
+            // A timeout here is not an error by itself: what matters is the value read after the refresh
+            await Promise.all([
+              page.waitForNetworkIdle({ idleTime: 500 }).catch(() => undefined),
+              targetInput?.click(),
+            ]);
+
+            // The refresh can replace the checkbox, so it is read again from the page
+            const refreshedInput = await page.waitForSelector(xpath);
+            const newValue = (await (await refreshedInput?.getProperty('checked'))?.jsonValue()) as boolean;
+            if (newValue !== cpqSettings[tabKey][key]) {
+              throw new SfError(
+                `Checkbox '${key}' could not be updated from ${currentValue} to ${cpqSettings[tabKey][key]}`
+              );
+            }
 
             this.spinner.stop(`Checkbox Value updated from ${currentValue} to ${cpqSettings[tabKey][key]}`);
           } else {
@@ -194,8 +207,8 @@ export default class Set extends SfCommand<CpqSettingsSetResult> {
     // Saving changes
     this.spinner.start('Saving changes', undefined, { stdout: true });
     const saveButton = await page.$("#page\\:form input[value='Save']");
-    await saveButton?.click();
-    await page.waitForNavigation();
+    // Start waiting before the click, not to miss a navigation that would end quickly
+    await Promise.all([page.waitForNavigation(), saveButton?.click()]);
 
     await new Promise((r) => setTimeout(r, 3000));
 
