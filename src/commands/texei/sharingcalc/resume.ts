@@ -69,15 +69,15 @@ export default class Resume extends SfCommand<SharingcalcResumeResult> {
       }
     }, flags.timeout);
 
-    // Process operation
-    const result = await this.resumeSharingCalc(flags);
-
-    // Clear timeout handler
-    // @ts-ignore: TODO: working code, but look at TS warning
-    clearTimeout(this.timeoutHandler);
-    this.timeoutHandler = null;
-
-    return { message: result };
+    try {
+      // Process operation
+      return { message: await this.resumeSharingCalc(flags) };
+    } finally {
+      // Clear timeout handler, otherwise it would still be running when the operation fails
+      // @ts-ignore: TODO: working code, but look at TS warning
+      clearTimeout(this.timeoutHandler);
+      this.timeoutHandler = null;
+    }
   }
 
   private async resumeSharingCalc(flags) {
@@ -121,8 +121,9 @@ export default class Resume extends SfCommand<SharingcalcResumeResult> {
         );
       }
     } catch (ex) {
-      // eslint-disable-next-line no-console
-      console.log('Unable to resume sharing.', ex.message);
+      this.spinner.stop('Failed.');
+      await browser.close();
+      throw new SfError(`Unable to resume sharing. ${ex.message}`);
     }
 
     await navigationPromise;
