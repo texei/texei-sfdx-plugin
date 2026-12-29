@@ -14,7 +14,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import csv = require('csvtojson');
 import {
   SfCommand,
   Flags,
@@ -24,6 +23,7 @@ import {
 } from '@salesforce/sf-plugins-core';
 import { Messages, SfError, Connection } from '@salesforce/core';
 import { Record } from '@jsforce/jsforce-node';
+import { createBulkCsvParser } from '../../../shared/bulkCsvParser.js';
 import { parseObjectNames } from '../../../shared/objectNames.js';
 
 // Initialize Messages with the current plugin directory
@@ -269,7 +269,7 @@ export default class Export extends SfCommand<ExportResult> {
           const retrievedRecords: Record[] = new Array<Record>();
           // @ts-ignore: TODO: working code, but look at TS warning
           const readStream = recordStream.stream();
-          const csvToJsonParser = csv({ flatKeys: false, checkType: true });
+          const csvToJsonParser = createBulkCsvParser(describeResult.fields);
 
           readStream.pipe(csvToJsonParser);
 
