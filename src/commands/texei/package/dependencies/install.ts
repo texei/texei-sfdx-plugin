@@ -21,6 +21,7 @@ import {
 import { JsonArray, JsonMap } from '@salesforce/ts-types';
 import { Messages, SfProjectJson, SfError } from '@salesforce/core';
 import { spawnCommand } from '../../../../shared/spawnCommand.js';
+import { getPackageNumbers } from '../../../../shared/installationKeys.js';
 
 const packageIdPrefix = '0Ho';
 const packageVersionIdPrefix = '04t';
@@ -228,7 +229,12 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
       }
       this.log('\n');
 
-      let i = 1;
+      // The number of a package doesn't depend on the ones skipped because they are already installed
+      const packageNumbers = getPackageNumbers(
+        // @ts-ignore: TODO: working code, but look at TS warning
+        packagesToInstall.map((packageInfo) => packageInfo.packageVersionId as string)
+      );
+
       for (let packageInfo of packagesToInstall) {
         // @ts-ignore: TODO: working code, but look at TS warning
         packageInfo = packageInfo as JsonMap;
@@ -257,9 +263,11 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
 
         // INSTALLATION KEY
 
-        if (installationKeys && installationKeys[i]) {
+        // @ts-ignore: TODO: working code, but look at TS warning
+        const installationKey = installationKeys[packageNumbers.get(packageInfo.packageVersionId)];
+        if (installationKey) {
           args.push('--installation-key');
-          args.push(`${installationKeys[i]}`);
+          args.push(`${installationKey}`);
         }
 
         // SECURITY TYPE
@@ -307,8 +315,6 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
 
         // @ts-ignore: TODO: working code, but look at TS warning
         result.installedPackages[packageInfo.packageVersionId] = packageInfo;
-
-        i++;
       }
     }
 
