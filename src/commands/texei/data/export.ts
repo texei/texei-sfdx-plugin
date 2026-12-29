@@ -25,6 +25,7 @@ import {
 import { Messages, SfError, Connection } from '@salesforce/core';
 import { Record } from '@jsforce/jsforce-node';
 import { parseObjectNames } from '../../../shared/objectNames.js';
+import { getExportFilters } from '../../../shared/exportFilters.js';
 
 // Initialize Messages with the current plugin directory
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -250,9 +251,10 @@ export default class Export extends SfCommand<ExportResult> {
     }
 
     // Query to get sObject data
+    const filters = getExportFilters(sobject.name, sobject.filters);
     const recordQuery = `SELECT Id, ${fields.join()}
                          FROM ${sobject.name}
-                         ${sobject.filters ? 'WHERE ' + sobject.filters : ''}
+                         ${filters ? 'WHERE ' + filters : ''}
                          ${sobject.orderBy ? 'ORDER BY ' + sobject.orderBy : ''}`;
 
     let recordResults;
