@@ -1,7 +1,7 @@
 site_name: Texeï sfdx plugin
 site_url: https://texei.github.io/texei-sfdx-plugin
 repo_url: https://github.com/texei/texei-sfdx-plugin
-edit_uri: tree/master/docs
+edit_uri: tree/main/docs
 site_author: Texeï
 site_description: Salesforce DX Plugin by Texei.
 copyright: >-

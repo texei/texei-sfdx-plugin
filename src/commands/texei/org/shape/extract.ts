@@ -98,7 +98,7 @@ export default class Extract extends SfCommand<OrgShapeExtractResult> {
     const { flags } = await this.parse(Extract);
 
     this.warn(
-      'This command is in beta, only extracting some settings. Read more at https://github.com/texei/texei-sfdx-plugin/blob/master/org-shape-command.md'
+      'This command is in beta, only extracting some settings. Read more at https://github.com/texei/texei-sfdx-plugin/blob/main/org-shape-command.md'
     );
     this.spinner.start('Extracting Org Shape', undefined, { stdout: true });
 

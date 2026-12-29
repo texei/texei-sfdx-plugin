@@ -45,4 +45,4 @@ The CI runs `yarn build` and `yarn test` on Ubuntu and Windows, with Node 22 and
 - Commit messages in English, with a short imperative title saying what changes for the user, and a body explaining why when it is not obvious.
 - A pull request that fixes an issue has `Fixes #<number>` in its description, so that the issue is linked and closed when it is merged.
 - A version is released with a `Bump version to x.y.z` commit changing `version` in `package.json`, and a `vx.y.z` tag.
-- The documentation site is generated from the commands and their messages, and published by a workflow on each push on `master`.
+- The documentation site is generated from the commands and their messages, and published by a workflow on each push on `main`.

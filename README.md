@@ -5,7 +5,7 @@
 [![Downloads/total](https://img.shields.io/npm/dt/texei-sfdx-plugin.svg)](https://npmjs.org/package/texei-sfdx-plugin)
 [![GitHub stars](https://img.shields.io/github/stars/texei/texei-sfdx-plugin)](https://gitHub.com/texei/texei-sfdx-plugin/stargazers/)
 [![GitHub contributors](https://img.shields.io/github/contributors/texei/texei-sfdx-plugin.svg)](https://github.com/texei/texei-sfdx-plugin/graphs/contributors/)
-[![License](https://img.shields.io/npm/l/texei-sfdx-plugin.svg)](https://github.com/texei/texei-sfdx-plugin/blob/master/LICENSE)
+[![License](https://img.shields.io/npm/l/texei-sfdx-plugin.svg)](https://github.com/texei/texei-sfdx-plugin/blob/main/LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com)
 
 Texeï's plugin for sfdx
