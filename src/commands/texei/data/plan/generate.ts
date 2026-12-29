@@ -2,6 +2,7 @@ import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { SfCommand, Flags } from '@salesforce/sf-plugins-core';
 import { Messages, SfError } from '@salesforce/core';
+import { parseObjectNames } from '../../../../shared/objectNames.js';
 
 const dataPlanFilename = 'data-plan.json';
 
@@ -38,7 +39,7 @@ export default class Generate extends SfCommand<GenerateResult> {
     };
 
     // Read objects list from flag, mapping to data plan format
-    for (const objectName of flags.objects.split(',')) {
+    for (const objectName of parseObjectNames(flags.objects)) {
       dataPlan.sObjects.push({
         name: objectName,
         label: '',

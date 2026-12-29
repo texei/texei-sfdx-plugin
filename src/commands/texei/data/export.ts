@@ -24,6 +24,7 @@ import {
 } from '@salesforce/sf-plugins-core';
 import { Messages, SfError, Connection } from '@salesforce/core';
 import { Record } from '@jsforce/jsforce-node';
+import { parseObjectNames } from '../../../shared/objectNames.js';
 
 // Initialize Messages with the current plugin directory
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -85,7 +86,7 @@ export default class Export extends SfCommand<ExportResult> {
     if (flags.objects) {
       // Read objects list from flag, mapping to data plan format
       // @ts-ignore: TODO: working code, but look at TS warning
-      objectList = flags.objects.split(',').map(
+      objectList = parseObjectNames(flags.objects).map(
         // eslint-disable-next-line prefer-arrow-callback
         function (elem) {
           return {
