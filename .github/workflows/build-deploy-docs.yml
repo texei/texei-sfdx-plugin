@@ -23,6 +23,6 @@ jobs:
       # Deploy docs with mkdocs-material
       - uses: actions/setup-python@v7
         with:
-          python-version: 3.x
+          python-version: '3.12'
       - run: pip install mkdocs-material mdx_truly_sane_lists json-schema-for-humans mkdocs-glightbox==0.3.2 pymdown-extensions==9.1
       - run: mkdocs gh-deploy --force
