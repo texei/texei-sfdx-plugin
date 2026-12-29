@@ -1,6 +1,6 @@
 {
   "extends": "@salesforce/dev-config/tsconfig-test",
-  "include": ["./**/*.ts"],
+  "include": ["./**/*.ts", "../src/commands/texei/data/DataPlan.d.ts"],
   "compilerOptions": {
     "skipLibCheck": true,
     "strict": false,

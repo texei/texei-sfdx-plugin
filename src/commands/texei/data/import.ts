@@ -34,6 +34,9 @@ Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 // or any library that is using the messages framework can also be loaded this way.
 const messages = Messages.loadMessages('texei-sfdx-plugin', 'data.import');
 
+// Reference used by the export command for the standard price book, whatever the org
+const STANDARD_PRICE_BOOK_REFERENCE = 'StandardPriceBook';
+
 let conn: Connection;
 let recordIdsMap: Map<string, string>;
 let lookupOverrideMap: Map<string, Set<string>>;
@@ -153,7 +156,10 @@ export default class Import extends SfCommand<ImportResult> {
 
         const objectData: any = await this.readFile(dataFile, flags.inputdir);
         const externalIdField = objectData?.attributes?.externalId;
-        const objectRecords: Record[] = objectData.records;
+        // Every org already has a standard price book: importing it would create a custom price book with the same name
+        const objectRecords = (objectData.records as Record[]).filter(
+          (record) => objectName !== 'Pricebook2' || record.attributes?.referenceId !== STANDARD_PRICE_BOOK_REFERENCE
+        );
 
         await this.prepareDataForInsert(
           objectName,
@@ -194,11 +200,14 @@ export default class Import extends SfCommand<ImportResult> {
     // Get Record Types information with newly generated Ids
     recTypeInfos = await this.getRecordTypeMap(sobjectName);
 
-    // If object is PricebookEntry, look for standard price book
-    let standardPriceBookId = '';
-    if (sobjectName === 'PricebookEntry') {
-      standardPriceBookId = ((await conn.query('Select Id from Pricebook2 where IsStandard = true')).records[0] as any)
-        .Id;
+    // If some records are linked to the standard price book, use the one from target org
+    if (
+      !recordIdsMap.has(STANDARD_PRICE_BOOK_REFERENCE) &&
+      (jsonData as Record[]).some((record) =>
+        lookups.some((lookup) => record[lookup.name] === STANDARD_PRICE_BOOK_REFERENCE)
+      )
+    ) {
+      recordIdsMap.set(STANDARD_PRICE_BOOK_REFERENCE, await this.getStandardPriceBookId());
     }
 
     // Replace data to import with newly generated Record Type Ids
@@ -223,14 +232,7 @@ export default class Import extends SfCommand<ImportResult> {
       // Replace all lookups
       for (const lookup of lookups) {
         // Regular lookups
-        if (
-          sobject[lookup.name] &&
-          !(
-            sobjectName === 'PricebookEntry' &&
-            sobject.Pricebook2Id === 'StandardPriceBook' &&
-            lookup.name === 'Pricebook2Id'
-          )
-        ) {
+        if (sobject[lookup.name]) {
           sobject[lookup.name] = recordIdsMap.get(sobject[lookup.name]);
         }
 
@@ -340,11 +342,6 @@ export default class Import extends SfCommand<ImportResult> {
       // Replace Record Types, if any
       if (recTypeInfos.size > 0) {
         sobject.RecordTypeId = recTypeInfos.get(sobject.RecordTypeId);
-      }
-
-      // If object is PricebookEntry, use standard price book from target org
-      if (sobjectName === 'PricebookEntry' && sobject.Pricebook2Id === 'StandardPriceBook') {
-        sobject.Pricebook2Id = standardPriceBookId;
       }
 
       // If object was already inserted in a previous batch, add Id to update it
@@ -508,6 +505,18 @@ export default class Import extends SfCommand<ImportResult> {
     const readFile = util.promisify(fs.readFile);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return JSON.parse(await readFile(filePath, 'utf8'));
+  }
+
+  private async getStandardPriceBookId(): Promise<string> {
+    const standardPriceBook = (await conn.query('SELECT Id FROM Pricebook2 WHERE IsStandard = true')).records[0];
+
+    if (!standardPriceBook?.Id) {
+      throw new SfError(
+        "Some records are linked to the standard price book, but it can't be found on target org. Make sure you have access to price books."
+      );
+    }
+
+    return standardPriceBook.Id;
   }
 
   // Get a map of DeveloperName/Id for RecordTypes

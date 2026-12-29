@@ -32,6 +32,9 @@ Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 // or any library that is using the messages framework can also be loaded this way.
 const messages = Messages.loadMessages('texei-sfdx-plugin', 'data.export');
 
+// Reference used by the import command to find the standard price book of the target org
+const STANDARD_PRICE_BOOK_REFERENCE = 'StandardPriceBook';
+
 let conn: Connection;
 let objectList: DataPlanSObject[];
 const lastReferenceIds: Map<string, number> = new Map<string, number>();
@@ -232,6 +235,19 @@ export default class Export extends SfCommand<ExportResult> {
       fields = fields.concat(relationshipFields);
     }
 
+    // Records linked to the standard price book need its reference, even if price books are not exported
+    if (
+      !Array.from(recordIdsMap.values()).includes(STANDARD_PRICE_BOOK_REFERENCE) &&
+      describeResult.fields.some(
+        (field) => (lookups as string[]).includes(field.name) && field.referenceTo?.includes('Pricebook2')
+      )
+    ) {
+      const standardPriceBook = (await conn.query('SELECT Id FROM Pricebook2 WHERE IsStandard = true')).records[0];
+      if (standardPriceBook?.Id) {
+        recordIdsMap.set(standardPriceBook.Id, STANDARD_PRICE_BOOK_REFERENCE);
+      }
+    }
+
     // Query to get sObject data
     const recordQuery = `SELECT Id, ${fields.join()}
                          FROM ${sobject.name}
@@ -241,16 +257,15 @@ export default class Export extends SfCommand<ExportResult> {
     let recordResults;
 
     if (apitype === 'bulk') {
-      const bulkQuery = async (sObjectQuery: string) =>
-        // eslint-disable-next-line no-async-promise-executor
-        new Promise<Record[]>(async (resolve, reject) => {
+      const bulkQuery = async (sObjectQuery: string) => {
+        conn.bulk.pollTimeout = 250000;
+
+        // Manually reading stream instead on using jsforce directly
+        // Because jsforce will return '75008.0' instead of 75008 for a number
+        const recordStream = await conn.bulk.query(sObjectQuery);
+
+        return new Promise<Record[]>((resolve, reject) => {
           const retrievedRecords: Record[] = new Array<Record>();
-
-          conn.bulk.pollTimeout = 250000;
-
-          // Manually reading stream instead on using jsforce directly
-          // Because jsforce will return '75008.0' instead of 75008 for a number
-          const recordStream = conn.bulk.query(sObjectQuery);
           // @ts-ignore: TODO: working code, but look at TS warning
           const readStream = recordStream.stream();
           const csvToJsonParser = csv({ flatKeys: false, checkType: true });
@@ -258,7 +273,10 @@ export default class Export extends SfCommand<ExportResult> {
           readStream.pipe(csvToJsonParser);
 
           csvToJsonParser.on('data', (data) => {
-            retrievedRecords.push(JSON.parse(data.toString('utf8')));
+            // Empty values are empty strings in a csv, but they have to be null to be imported (dates for instance)
+            retrievedRecords.push(
+              JSON.parse(data.toString('utf8'), (key, value: unknown) => (value === '' ? null : value)) as Record
+            );
           });
 
           // @ts-ignore: TODO: working code, but look at TS warning
@@ -270,10 +288,11 @@ export default class Export extends SfCommand<ExportResult> {
             reject(error);
           });
 
-          csvToJsonParser.on('done', async () => {
+          csvToJsonParser.on('done', () => {
             resolve(retrievedRecords);
           });
         });
+      };
 
       recordResults = await bulkQuery(recordQuery);
     } else {
@@ -354,9 +373,8 @@ export default class Export extends SfCommand<ExportResult> {
         if (sobject.name === 'Pricebook2' && record.IsStandard) {
           // Specific use case for Standard Price Book that will need to be queried from target org
           // TODO: Maybe not even save this record
-          const standardPriceBookLabel = 'StandardPriceBook';
-          record.attributes.referenceId = standardPriceBookLabel;
-          recordIdsMap.set(record.Id, standardPriceBookLabel);
+          record.attributes.referenceId = STANDARD_PRICE_BOOK_REFERENCE;
+          recordIdsMap.set(record.Id, STANDARD_PRICE_BOOK_REFERENCE);
         } else {
           refId++;
           record.attributes.referenceId = `${objectLabel.replace(/ /g, '').replace(/'/g, '')}Ref${refId}`;
