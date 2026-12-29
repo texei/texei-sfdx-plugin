@@ -8,10 +8,11 @@
   "dependencies": {
     "@oclif/core": "^5.1.18",
     "@salesforce/core": "^9.8.3",
+    "@salesforce/kit": "^4.0.12",
+    "@salesforce/packaging": "^5.2.0",
     "@salesforce/sf-plugins-core": "^13.0.15",
     "@salesforce/source-tracking": "^8.1.17",
     "@types/xml2js": "^0.4.11",
-    "cross-spawn": "^8.0.0",
     "csvtojson": "^2.0.10",
     "fast-xml-parser": "^5.12.2",
     "puppeteer": "^26.3.0",

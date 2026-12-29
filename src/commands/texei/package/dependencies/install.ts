@@ -19,8 +19,10 @@ import {
   loglevel,
 } from '@salesforce/sf-plugins-core';
 import { JsonArray, JsonMap } from '@salesforce/ts-types';
-import { Messages, SfProjectJson, SfError } from '@salesforce/core';
-import { spawnCommand } from '../../../../shared/spawnCommand.js';
+import { Connection, Lifecycle, Messages, SfProjectJson, SfError } from '@salesforce/core';
+import { Duration } from '@salesforce/kit';
+import { PackageEvents, PackageInstallCreateRequest, SubscriberPackageVersion } from '@salesforce/packaging';
+import { getInstallErrors, getPackageInstallValues } from '../../../../shared/packageInstallRequest.js';
 import { getPackageNumbers } from '../../../../shared/installationKeys.js';
 
 const packageIdPrefix = '0Ho';
@@ -88,7 +90,6 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
 
     const result = { installedPackages: {} };
 
-    const username = flags['target-org'].getUsername();
     const options = SfProjectJson.getDefaultOptions();
     const project = await SfProjectJson.create(options);
 
@@ -248,68 +249,20 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
           continue;
         }
 
-        // Split arguments to use spawn
-        const args: string[] = [];
-        args.push('package', 'install');
-
-        // USERNAME
-        args.push('--target-org');
-        args.push(`${username}`);
-
-        // PACKAGE ID
-        args.push('--package');
         // @ts-ignore: TODO: working code, but look at TS warning
-        args.push(`${packageInfo.packageVersionId}`);
-
-        // INSTALLATION KEY
-
+        const packageVersionId = packageInfo.packageVersionId as string;
         // @ts-ignore: TODO: working code, but look at TS warning
-        const installationKey = installationKeys[packageNumbers.get(packageInfo.packageVersionId)];
-        if (installationKey) {
-          args.push('--installation-key');
-          args.push(`${installationKey}`);
-        }
-
-        // SECURITY TYPE
-        if (flags.securitytype) {
-          args.push('--security-type');
-          args.push(`${flags.securitytype}`);
-        }
-
-        // APEX COMPILE
-        if (flags.apexcompile) {
-          args.push('--apex-compile');
-          args.push(`${flags.apexcompile}`);
-        }
-
-        // UPGRADE TYPE
-        if (flags['upgrade-type']) {
-          args.push('--upgrade-type');
-          args.push(`${flags['upgrade-type']}`);
-        }
-
-        // WAIT
-        const wait = flags.wait != null ? flags.wait : defaultWait;
-        args.push('--wait');
-        args.push(`${wait}`);
-        args.push('--publish-wait');
-        args.push(`${wait}`);
-
-        // NOPROMPT
-        if (flags.noprompt) {
-          args.push('--no-prompt');
-        }
+        const installationKey = installationKeys[packageNumbers.get(packageVersionId)] as string | undefined;
 
         // INSTALL PACKAGE
-        // TODO: Fix waiting messages that should not be visibile with --json
         this.log(
           // @ts-ignore: TODO: working code, but look at TS warning
-          `Installing package ${packageInfo.packageVersionId} : ${packageInfo.dependentPackage}${
+          `Installing package ${packageVersionId} : ${packageInfo.dependentPackage}${
             // @ts-ignore: TODO: working code, but look at TS warning
             packageInfo.versionNumber === undefined ? '' : ' ' + packageInfo.versionNumber
           }`
         );
-        await spawnCommand('sf', args);
+        await this.installPackage(conn, packageVersionId, installationKey, flags);
 
         this.log('\n');
 
@@ -319,6 +272,112 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
     }
 
     return { message: result };
+  }
+
+  /**
+   * Installs a package version and waits for the end of the installation, like "sf package install" does,
+   * with the same library. The installation key never leaves the process.
+   */
+  private async installPackage(
+    connection: Connection,
+    packageVersionId: string,
+    installationKey: string | undefined,
+    flags
+  ): Promise<void> {
+    const wait = Duration.minutes(flags.wait != null ? flags.wait : defaultWait);
+    const request = getPackageInstallValues({
+      packageVersionId,
+      installationKey,
+      securityType: flags.securitytype,
+      apexCompile: flags.apexcompile,
+      upgradeType: flags['upgrade-type'],
+    }) as PackageInstallCreateRequest;
+
+    const subscriberPackageVersion = new SubscriberPackageVersion({
+      connection,
+      aliasOrId: packageVersionId,
+      password: installationKey,
+    });
+
+    const lifecycle = Lifecycle.getInstance();
+    // eslint-disable-next-line @typescript-eslint/require-await
+    lifecycle.on(PackageEvents.install.warning, async (warning: string) => {
+      this.warn(warning);
+    });
+    // eslint-disable-next-line @typescript-eslint/require-await
+    lifecycle.on(PackageEvents.install.status, async (installRequest: { Status: string }) => {
+      this.spinner.status = installRequest.Status;
+    });
+
+    try {
+      // A version that was just created can take a few minutes to be available in the org
+      this.spinner.start(messages.getMessage('info.waitingForPublish'), undefined, { stdout: true });
+      await subscriberPackageVersion.waitForPublish({
+        publishTimeout: wait,
+        publishFrequency: Duration.seconds(10),
+        installationKey,
+      });
+      this.spinner.stop();
+
+      // Same confirmations as "sf package install", skipped with --noprompt
+      if (
+        flags['upgrade-type'] === 'Delete' &&
+        !flags.noprompt &&
+        (await subscriberPackageVersion.getPackageType()) === 'Unlocked' &&
+        !(await this.confirm({ message: messages.getMessage('prompt.upgradeTypeDelete') }))
+      ) {
+        throw new SfError(messages.getMessage('error.upgradeTypeDenied'), 'UpgradeTypeDenied');
+      }
+
+      const externalSites = await subscriberPackageVersion.getExternalSites();
+      if (
+        externalSites &&
+        (flags.noprompt ||
+          (await this.confirm({
+            message: messages.getMessage('prompt.enableExternalSites', [externalSites.join('\n')]),
+          })))
+      ) {
+        request.EnableRss = true;
+      }
+
+      this.spinner.start(messages.getMessage('info.installing'), undefined, { stdout: true });
+      let installRequest;
+      try {
+        installRequest = await subscriberPackageVersion.install(request, {
+          pollingTimeout: wait,
+          pollingFrequency: Duration.seconds(5),
+        });
+      } catch (error) {
+        if (error instanceof SfError && error.name === 'PackageInstallTimeout') {
+          // The installation goes on in the org, but the following packages may need this one
+          throw new SfError(
+            messages.getMessage('error.installTimeout', [packageVersionId, wait.minutes]),
+            'PackageInstallTimeout',
+            [messages.getMessage('error.installTimeout.action')]
+          );
+        }
+        throw error;
+      }
+
+      if (installRequest.Status !== 'SUCCESS') {
+        throw new SfError(
+          messages.getMessage('error.installFailed', [
+            packageVersionId,
+            installRequest.Status,
+            getInstallErrors(installRequest),
+          ]),
+          'PackageInstallError'
+        );
+      }
+      this.spinner.stop('Done.');
+    } catch (error) {
+      this.spinner.stop('Failed.');
+      throw error;
+    } finally {
+      // Otherwise they would also be called for the next package
+      lifecycle.removeAllListeners(PackageEvents.install.warning);
+      lifecycle.removeAllListeners(PackageEvents.install.status);
+    }
   }
 
   // eslint-disable-next-line class-methods-use-this
