@@ -57,3 +57,40 @@ compile all Apex in the org and package, or only Apex in the package (see force:
 # flags.upgrade-type.summary
 
 upgrade type for the package installation; available only for unlocked packages (see sf packageinstall for default value)
+
+# info.waitingForPublish
+
+Waiting for the package version to be available in the org
+
+# info.installing
+
+Installing
+
+# prompt.upgradeTypeDelete
+
+The Delete upgrade type permanently deletes metadata types that have been removed from the package. Deleted metadata can't be recovered. Do you want to continue?
+
+# prompt.enableExternalSites
+
+This package might send or receive data from these third-party websites:
+
+%s
+
+Grant access?
+
+# error.upgradeTypeDenied
+
+The installation was canceled: the Delete upgrade type was not confirmed.
+
+# error.installTimeout
+
+The installation of %s didn't end in %s minutes. It goes on in the org, but the next packages were not installed, as they may depend on it.
+
+# error.installTimeout.action
+
+Run the command again once the installation is over, or use --wait to wait longer.
+
+# error.installFailed
+
+The installation of %s failed with status %s.
+%s
