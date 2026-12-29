@@ -2,7 +2,7 @@
 name: 'Build & Deploy'
 
 # Creating a GitHub release stages the version on npm. It only becomes public once
-# a maintainer approves it on npmjs.com with 2FA. Pushing to master publishes nothing.
+# a maintainer approves it on npmjs.com with 2FA. Pushing to main publishes nothing.
 on:
   release:
     types:
