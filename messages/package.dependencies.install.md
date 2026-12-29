@@ -16,7 +16,19 @@ In a project with several package directories, the numbers are easier to find wh
 
 # flags.branch.summary
 
-the package version’s branch
+branch of the package versions to install, for dependencies using LATEST or a build number
+
+# flags.branch.description
+
+Versions are found like the Salesforce CLI does when it creates a package version. The "branch" of a dependency in sfdx-project.json is used first, then this flag. Without any branch, only versions created without a branch are used. With this flag and LATEST, a dependency with no version on the branch uses its latest version without a branch. RELEASED ignores branches.
+
+# info.noVersionOnBranch
+
+%s %s has no version on branch %s, using the latest version without a branch.
+
+# warning.onlyVersionsOnBranches
+
+%s %s has no version without a branch, so the highest build number of all branches is used. The Salesforce CLI would not find this version when creating a package version: set the "branch" of the dependency in sfdx-project.json, or use the --branch flag.
 
 # flags.packages.summary
 

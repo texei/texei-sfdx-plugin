@@ -28,14 +28,23 @@ describe('data:import', () => {
   // Import the files and return the records inserted for each sObject, and the queries on price books
   async function runImport(
     files: { [sobject: string]: TestRecord[] },
-    priceBooks: TestRecord[] = [{ Id: standardPriceBookId }]
-  ): Promise<{ inserted: { [sobject: string]: TestRecord[] }; priceBookQueries: number }> {
+    priceBooks: TestRecord[] = [{ Id: standardPriceBookId }],
+    fileAttributes: { [sobject: string]: { externalId: string } } = {}
+  ): Promise<{
+    inserted: { [sobject: string]: TestRecord[] };
+    updated: { [sobject: string]: TestRecord[] };
+    priceBookQueries: number;
+  }> {
     Object.entries(files).forEach(([name, records], index) => {
       const withAttributes = records.map(({ ref, ...fields }) => ({ attributes: { referenceId: ref }, ...fields }));
-      fs.writeFileSync(path.join(inputdir, `${index + 1}-${name}.json`), JSON.stringify({ records: withAttributes }));
+      fs.writeFileSync(
+        path.join(inputdir, `${index + 1}-${name}.json`),
+        JSON.stringify({ attributes: fileAttributes[name], records: withAttributes })
+      );
     });
 
     const inserted: { [sobject: string]: TestRecord[] } = {};
+    const updated: { [sobject: string]: TestRecord[] } = {};
     let priceBookQueries = 0;
     let lastId = 0;
     const connection = {
@@ -61,6 +70,18 @@ describe('data:import', () => {
           );
           return records.map(() => ({ success: true, id: `new${++lastId}`, errors: [] }));
         },
+        update: async (records: TestRecord[]) => {
+          updated[name] = records.map((record) =>
+            Object.fromEntries(Object.entries(record).filter(([field]) => field !== 'attributes'))
+          );
+          return records.map((record) => ({ success: true, id: record.Id, errors: [] }));
+        },
+        upsert: async (records: TestRecord[]) => {
+          inserted[name] = records.map((record) =>
+            Object.fromEntries(Object.entries(record).filter(([field]) => field !== 'attributes'))
+          );
+          return records.map(() => ({ success: true, id: `new${++lastId}`, errors: [] }));
+        },
       }),
     };
     const org = { getConnection: () => connection, getUsername: () => 'user@example.com' };
@@ -72,13 +93,13 @@ describe('data:import', () => {
       debug: () => {},
     });
     await command.run();
-    return { inserted, priceBookQueries };
+    return { inserted, updated, priceBookQueries };
   }
 
   it('links records to the standard price book of the target org, without creating it', async () => {
-    const { inserted, priceBookQueries } = await runImport({
+    const { inserted, updated, priceBookQueries } = await runImport({
       Pricebook2: [
-        { ref: 'StandardPriceBook', Name: 'Standard Price Book' },
+        { ref: 'StandardPriceBook', Name: 'Standard Price Book', IsActive: true },
         { ref: 'PriceBookRef1', Name: 'Partner' },
       ],
       PricebookEntry: [
@@ -94,6 +115,10 @@ describe('data:import', () => {
     });
 
     expect(inserted.Pricebook2).to.deep.equal([{ Name: 'Partner' }]);
+    // The standard price book of the target org gets the exported values
+    expect(updated.Pricebook2).to.deep.equal([
+      { Id: standardPriceBookId, Name: 'Standard Price Book', IsActive: true },
+    ]);
     expect(inserted.PricebookEntry).to.deep.equal([{ Pricebook2Id: standardPriceBookId }, { Pricebook2Id: 'new1' }]);
     expect(inserted.Opportunity).to.deep.equal([
       { Pricebook2Id: standardPriceBookId },
@@ -102,6 +127,47 @@ describe('data:import', () => {
     ]);
     expect(inserted.Quote).to.deep.equal([{ OtherPriceBook: standardPriceBookId }]);
     expect(priceBookQueries).to.equal(1);
+  });
+
+  it('keeps the references right when the standard price book is not the first record of its file', async () => {
+    const { inserted, updated } = await runImport({
+      Pricebook2: [
+        { ref: 'PriceBookRef1', Name: 'Partner' },
+        { ref: 'StandardPriceBook', Name: 'Standard Price Book' },
+        { ref: 'PriceBookRef2', Name: 'Reseller' },
+      ],
+      PricebookEntry: [
+        { ref: 'PriceBookEntryRef1', Pricebook2Id: 'StandardPriceBook' },
+        { ref: 'PriceBookEntryRef2', Pricebook2Id: 'PriceBookRef1' },
+        { ref: 'PriceBookEntryRef3', Pricebook2Id: 'PriceBookRef2' },
+      ],
+    });
+
+    expect(updated.Pricebook2).to.deep.equal([{ Id: standardPriceBookId, Name: 'Standard Price Book' }]);
+    expect(inserted.Pricebook2).to.deep.equal([{ Name: 'Partner' }, { Name: 'Reseller' }]);
+    expect(inserted.PricebookEntry).to.deep.equal([
+      { Pricebook2Id: standardPriceBookId },
+      { Pricebook2Id: 'new1' },
+      { Pricebook2Id: 'new2' },
+    ]);
+  });
+
+  it('leaves the standard price book as it is when price books are upserted with an external id', async () => {
+    const { inserted, updated } = await runImport(
+      {
+        Pricebook2: [
+          { ref: 'StandardPriceBook', Name: 'Standard Price Book', ExternalCode: 'STD' },
+          { ref: 'PriceBookRef1', Name: 'Partner', ExternalCode: 'PART' },
+        ],
+        PricebookEntry: [{ ref: 'PriceBookEntryRef1', Pricebook2Id: 'StandardPriceBook' }],
+      },
+      undefined,
+      { Pricebook2: { externalId: 'ExternalCode' } }
+    );
+
+    expect(updated.Pricebook2).to.equal(undefined);
+    expect(inserted.Pricebook2).to.deep.equal([{ Name: 'Partner', ExternalCode: 'PART' }]);
+    expect(inserted.PricebookEntry).to.deep.equal([{ Pricebook2Id: standardPriceBookId }]);
   });
 
   it('imports standard prices before custom ones, keeping the order otherwise', async () => {
