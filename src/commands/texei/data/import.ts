@@ -161,6 +161,13 @@ export default class Import extends SfCommand<ImportResult> {
           (record) => objectName !== 'Pricebook2' || record.attributes?.referenceId !== STANDARD_PRICE_BOOK_REFERENCE
         );
 
+        if (objectName === 'PricebookEntry') {
+          // The standard price of a product must exist before its custom prices
+          const isStandard = (record: Record): number =>
+            record.Pricebook2Id === STANDARD_PRICE_BOOK_REFERENCE ? 1 : 0;
+          objectRecords.sort((a, b) => isStandard(b) - isStandard(a));
+        }
+
         await this.prepareDataForInsert(
           objectName,
           objectRecords,

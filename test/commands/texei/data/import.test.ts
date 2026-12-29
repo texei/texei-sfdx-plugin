@@ -104,6 +104,19 @@ describe('data:import', () => {
     expect(priceBookQueries).to.equal(1);
   });
 
+  it('imports standard prices before custom ones, keeping the order otherwise', async () => {
+    const { inserted } = await runImport({
+      Pricebook2: [{ ref: 'PriceBookRef1', Name: 'Partner' }],
+      PricebookEntry: [
+        { ref: 'PriceBookEntryRef1', Pricebook2Id: 'PriceBookRef1', UnitPrice: 1 },
+        { ref: 'PriceBookEntryRef2', Pricebook2Id: 'StandardPriceBook', UnitPrice: 2 },
+        { ref: 'PriceBookEntryRef3', Pricebook2Id: 'PriceBookRef1', UnitPrice: 3 },
+        { ref: 'PriceBookEntryRef4', Pricebook2Id: 'StandardPriceBook', UnitPrice: 4 },
+      ],
+    });
+    expect(inserted.PricebookEntry.map((record) => record.UnitPrice)).to.deep.equal([2, 4, 1, 3]);
+  });
+
   it('works when price books are not part of the import', async () => {
     const { inserted } = await runImport({
       Opportunity: [{ ref: 'OpportunityRef1', Pricebook2Id: 'StandardPriceBook' }],

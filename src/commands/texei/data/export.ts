@@ -309,6 +309,17 @@ export default class Export extends SfCommand<ExportResult> {
       recordResults = (await conn.autoFetchQuery(recordQuery, options)).records;
     }
 
+    if (sobject.name === 'PricebookEntry') {
+      // Orgs can contain entries whose product or price book can't be found, making them impossible to import.
+      // Not done in the main query, to use the filters of the data plan as is
+      const orphanEntries = await conn.autoFetchQuery(
+        'SELECT Id FROM PricebookEntry WHERE Product2.Name = null OR Pricebook2.Name = null',
+        { maxFetch: 100_000 }
+      );
+      const orphanIds = new Set((orphanEntries.records as Record[]).map((entry) => entry.Id));
+      recordResults = (recordResults as Record[]).filter((record) => !orphanIds.has(record.Id));
+    }
+
     // Replace Lookup Ids + Record Type Ids by references
     await this.cleanJsonRecord(
       sobject,
