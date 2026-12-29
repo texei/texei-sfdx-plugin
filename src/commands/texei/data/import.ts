@@ -156,10 +156,23 @@ export default class Import extends SfCommand<ImportResult> {
 
         const objectData: any = await this.readFile(dataFile, flags.inputdir);
         const externalIdField = objectData?.attributes?.externalId;
-        // Every org already has a standard price book: importing it would create a custom price book with the same name
-        const objectRecords = (objectData.records as Record[]).filter(
-          (record) => objectName !== 'Pricebook2' || record.attributes?.referenceId !== STANDARD_PRICE_BOOK_REFERENCE
-        );
+        let objectRecords = objectData.records as Record[];
+
+        if (
+          objectName === 'Pricebook2' &&
+          objectRecords.some((record) => record.attributes?.referenceId === STANDARD_PRICE_BOOK_REFERENCE)
+        ) {
+          // Every org already has a standard price book: importing it would create a custom price book with the same name
+          if (externalIdField) {
+            // An upsert can't target the standard price book of the org, so it is left as it is
+            objectRecords = objectRecords.filter(
+              (record) => record.attributes?.referenceId !== STANDARD_PRICE_BOOK_REFERENCE
+            );
+          } else if (!recordIdsMap.has(STANDARD_PRICE_BOOK_REFERENCE)) {
+            // Knowing its Id makes it updated instead of inserted, so that it gets the exported values (is it active, for instance)
+            recordIdsMap.set(STANDARD_PRICE_BOOK_REFERENCE, await this.getStandardPriceBookId());
+          }
+        }
 
         if (objectName === 'PricebookEntry') {
           // The standard price of a product must exist before its custom prices
@@ -367,6 +380,8 @@ export default class Import extends SfCommand<ImportResult> {
     allornone: boolean
   ) {
     const sobjectsResult: RecordResult[] = new Array<RecordResult>();
+    // Records in the order of their results
+    let processedRecords = records;
 
     // So far, a whole file will be either upserted, inserted or updated
     if (externalIdField) {
@@ -411,6 +426,8 @@ export default class Import extends SfCommand<ImportResult> {
             recordsToInsert.push(record);
           }
         }
+        // Updates are done before inserts, whatever the order of the records in the file
+        processedRecords = [...recordsToUpdate, ...recordsToInsert];
 
         // UPDATING RECORDS
         if (recordsToUpdate.length > 0) {
@@ -480,15 +497,15 @@ export default class Import extends SfCommand<ImportResult> {
         } else if (errors.statusCode !== 'ALL_OR_NONE_OPERATION_ROLLED_BACK') {
           if (ignoreerrors) {
             this.log(
-              `Error importing record ${records[i].attributes.referenceId}: ${errors.statusCode}-${errors.message}${
-                errors.fields?.length > 0 ? '(' + errors.fields + ')' : ''
-              }`
+              `Error importing record ${processedRecords[i].attributes.referenceId}: ${errors.statusCode}-${
+                errors.message
+              }${errors.fields?.length > 0 ? '(' + errors.fields + ')' : ''}`
             );
           } else {
             throw new SfError(
-              `Error importing record ${records[i].attributes.referenceId}: ${errors.statusCode}-${errors.message}${
-                errors.fields?.length > 0 ? '(' + errors.fields + ')' : ''
-              }`
+              `Error importing record ${processedRecords[i].attributes.referenceId}: ${errors.statusCode}-${
+                errors.message
+              }${errors.fields?.length > 0 ? '(' + errors.fields + ')' : ''}`
             );
           }
         }
@@ -496,7 +513,7 @@ export default class Import extends SfCommand<ImportResult> {
     }
 
     // Update the map of Refs/Ids
-    await this.updateMapIdRef(records, sobjectsResult, recordIdsMap);
+    await this.updateMapIdRef(processedRecords, sobjectsResult, recordIdsMap);
   }
 
   private async readFile(fileName: string, inputdir: string) {
