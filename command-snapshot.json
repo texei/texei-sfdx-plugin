@@ -179,7 +179,16 @@
     "command": "texei:sharingcalc:recalculate",
     "flagAliases": ["apiversion", "targetusername", "u"],
     "flagChars": ["o", "s"],
-    "flags": ["api-version", "flags-dir", "json", "loglevel", "scope", "target-org"],
+    "flags": [
+      "api-version",
+      "flags-dir",
+      "json",
+      "loglevel",
+      "navigation-timeout",
+      "scope",
+      "selector-timeout",
+      "target-org"
+    ],
     "plugin": "texei-sfdx-plugin"
   },
   {
@@ -187,7 +196,17 @@
     "command": "texei:sharingcalc:resume",
     "flagAliases": ["apiversion", "targetusername", "u"],
     "flagChars": ["o", "s", "t"],
-    "flags": ["api-version", "flags-dir", "json", "loglevel", "scope", "target-org", "timeout"],
+    "flags": [
+      "api-version",
+      "flags-dir",
+      "json",
+      "loglevel",
+      "navigation-timeout",
+      "scope",
+      "selector-timeout",
+      "target-org",
+      "timeout"
+    ],
     "plugin": "texei-sfdx-plugin"
   },
   {
@@ -195,7 +214,17 @@
     "command": "texei:sharingcalc:suspend",
     "flagAliases": ["apiversion", "targetusername", "u"],
     "flagChars": ["o", "s", "t"],
-    "flags": ["api-version", "flags-dir", "json", "loglevel", "scope", "target-org", "timeout"],
+    "flags": [
+      "api-version",
+      "flags-dir",
+      "json",
+      "loglevel",
+      "navigation-timeout",
+      "scope",
+      "selector-timeout",
+      "target-org",
+      "timeout"
+    ],
     "plugin": "texei-sfdx-plugin"
   },
   {
