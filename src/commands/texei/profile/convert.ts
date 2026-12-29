@@ -97,7 +97,7 @@ export default class Convert extends SfCommand<ProfileConvertResult> {
         } else if (profileNodesToPermissionSetNodes.has(nodeKey)) {
           // rename some tags, for instance fullName tag is named label on Permission Set
           const permissionSetNodeName = profileNodesToPermissionSetNodes.get(nodeKey) as string;
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+
           permissionSetMetadata[permissionSetNodeName] = profileMetadata[nodeKey] as AnyJson;
 
           // Tab Visibility values are different between Profile and Permission Set

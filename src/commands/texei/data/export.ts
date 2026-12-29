@@ -23,7 +23,7 @@ import {
   loglevel,
 } from '@salesforce/sf-plugins-core';
 import { Messages, SfError, Connection } from '@salesforce/core';
-import { Record } from 'jsforce';
+import { Record } from '@jsforce/jsforce-node';
 
 // Initialize Messages with the current plugin directory
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -241,7 +241,6 @@ export default class Export extends SfCommand<ExportResult> {
     let recordResults;
 
     if (apitype === 'bulk') {
-      // eslint-disable-next-line no-async-promise-executor
       const bulkQuery = async (sObjectQuery: string) =>
         // eslint-disable-next-line no-async-promise-executor
         new Promise<Record[]>(async (resolve, reject) => {
@@ -255,10 +254,9 @@ export default class Export extends SfCommand<ExportResult> {
           // @ts-ignore: TODO: working code, but look at TS warning
           const readStream = recordStream.stream();
           const csvToJsonParser = csv({ flatKeys: false, checkType: true });
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
+
           readStream.pipe(csvToJsonParser);
 
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           csvToJsonParser.on('data', (data) => {
             retrievedRecords.push(JSON.parse(data.toString('utf8')));
           });
@@ -268,12 +266,10 @@ export default class Export extends SfCommand<ExportResult> {
             reject(error);
           });
 
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           csvToJsonParser.on('error', (error) => {
             reject(error);
           });
 
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
           csvToJsonParser.on('done', async () => {
             resolve(retrievedRecords);
           });

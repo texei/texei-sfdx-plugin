@@ -2,8 +2,7 @@
 /* eslint-disable prefer-arrow-callback */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/restrict-template-expressions */
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
+
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable class-methods-use-this */
 /* eslint-disable @typescript-eslint/await-thenable */
@@ -158,7 +157,7 @@ export default class Extract extends SfCommand<OrgShapeExtractResult> {
           delete shapeSettings.devHubSettings;
           definitionValues.settings = shapeSettings;
         }
-      } catch (ex) {
+      } catch {
         throw new SfError(
           'Unable to query ShapeRepresentation, make sure to target an org with Org Shape enabled and a shape created.'
         );
@@ -168,7 +167,7 @@ export default class Extract extends SfCommand<OrgShapeExtractResult> {
       const settingPromises = [];
       const types = [{ type: 'Settings', folder: null }];
       // @ts-ignore: TODO: working code, but look at TS warning
-      // eslint-disable-next-line prefer-arrow-callback
+
       await conn.metadata
         .list(types, apiVersion)
         .then((metadata) => {
@@ -182,7 +181,6 @@ export default class Extract extends SfCommand<OrgShapeExtractResult> {
           }
         })
         .catch((err) => {
-          // eslint-disable-next-line no-console
           throw new SfError(`Unable to extract shape: ${err}`);
         });
 
@@ -280,7 +278,7 @@ export default class Extract extends SfCommand<OrgShapeExtractResult> {
                 }
 
                 // @ts-ignore: TODO: working code, but look at TS warning
-                // eslint-disable-next-line no-prototype-builtins
+
                 if (setting.hasOwnProperty(property) && settingValuesToIgnore.includes(property)) {
                   delete setting[property];
                 }

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
+
 /* eslint-disable @typescript-eslint/restrict-template-expressions */
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable no-await-in-loop */
@@ -52,6 +52,7 @@ export default class Unrestrict extends SfCommand<PicklistUnrestrictResult> {
     loglevel,
   };
 
+  // eslint-disable-next-line complexity
   public async run(): Promise<PicklistUnrestrictResult> {
     const { flags } = await this.parse(Unrestrict);
 

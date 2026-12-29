@@ -3,9 +3,9 @@ import * as path from 'node:path';
 import { SfCommand, Flags } from '@salesforce/sf-plugins-core';
 import { Messages, SfError } from '@salesforce/core';
 import { XMLParser } from 'fast-xml-parser';
-import { Record } from 'jsforce';
+import { Record } from '@jsforce/jsforce-node';
 import { Connection } from '@salesforce/core';
-import { Error } from 'jsforce/lib/api/soap/schema.js';
+import { Error } from '@jsforce/jsforce-node/lib/api/soap/schema.js';
 import { getDefaultPackagePath, getProfilesInPath } from '../../../shared/sfdxProjectFolder.js';
 import { ProfileMetadataType, PermissionSetRecord } from './MetadataTypes.js';
 

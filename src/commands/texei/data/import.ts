@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
+
 /* eslint-disable @typescript-eslint/restrict-template-expressions */
 /* eslint-disable @typescript-eslint/restrict-plus-operands */
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
@@ -23,8 +23,9 @@ import {
   loglevel,
 } from '@salesforce/sf-plugins-core';
 import { Messages, SfError, Connection } from '@salesforce/core';
-// @ts-ignore: TODO: Looks like types for RecordResult, SuccessResult, ErrorResult, ExecuteOptions are not exported
-import { Record, RecordResult, SuccessResult, ErrorResult, ExecuteOptions, DescribeSObjectResult } from 'jsforce';
+import { Record, DescribeSObjectResult } from '@jsforce/jsforce-node';
+// @ts-ignore: TODO: RecordResult, SuccessResult, ErrorResult and ExecuteOptions are not exported by jsforce
+import type { RecordResult, SuccessResult, ErrorResult, ExecuteOptions } from '@jsforce/jsforce-node';
 
 // Initialize Messages with the current plugin directory
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -117,13 +118,12 @@ export default class Import extends SfCommand<ImportResult> {
 
     // Read data file
     const readDir = util.promisify(fs.readdir);
-    // eslint-disable-next-line arrow-body-style
+
     const dataFiles = (await readDir(filesPath, 'utf8'))
       // eslint-disable-next-line arrow-body-style
       .filter((f) => {
         // @ts-ignore: TODO: working code, but look at TS warning
         return !isNaN(f.substr(0, f.indexOf('-')));
-        // eslint-disable-next-line prefer-arrow-callback
       })
       // eslint-disable-next-line prefer-arrow-callback
       .sort(function (a, b) {

@@ -1,17 +1,12 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/restrict-template-expressions */
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import * as path from 'node:path';
 import { promises as fs } from 'node:fs';
-import { Config, expect } from '@salesforce/command/lib/test';
+import { Config } from '@oclif/core';
+import { expect } from 'chai';
 import Retrieve from '../../../../src/commands/texei/skinnyprofile/retrieve.js';
 import { permissionSetNodes } from '../../../../src/shared/skinnyProfileHelper.js';
 
 describe('skinnyprofile:retrieve', () => {
-  const config = new Config({ root: path.resolve(__dirname, '../../package.json') });
-  // @ts-ignore: TODO: working code, but look at TS warning
+  const config = new Config({ root: path.resolve('package.json') });
   const retrieve: Retrieve = new Retrieve([], config);
 
   it('retrieves a profile with only profile-specific nodes', async () => {

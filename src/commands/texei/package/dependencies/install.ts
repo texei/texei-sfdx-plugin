@@ -4,7 +4,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/restrict-template-expressions */
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
+
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable complexity */
 /* eslint-disable no-await-in-loop */
@@ -20,7 +20,7 @@ import {
 } from '@salesforce/sf-plugins-core';
 import { JsonArray, JsonMap } from '@salesforce/ts-types';
 import { Messages, SfProjectJson, SfError } from '@salesforce/core';
-import childProcess = require('child-process-promise');
+import { spawnCommand } from '../../../../shared/spawnCommand.js';
 
 const packageIdPrefix = '0Ho';
 const packageVersionIdPrefix = '04t';
@@ -99,7 +99,7 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
 
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
     const packageAliases = project.get('packageAliases') || {};
-    if (typeof packageAliases !== undefined) {
+    if (typeof packageAliases !== 'undefined') {
       Object.entries(packageAliases).forEach(([key, value]) => {
         packageAliasesMap[key] = value;
       });
@@ -132,7 +132,7 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
         const dependencies = packageDirectory.dependencies || [];
 
         // TODO: Move all labels to message
-        // eslint-disable-next-line @typescript-eslint/prefer-optional-chain
+
         if (dependencies && dependencies[0] !== undefined) {
           this.log(`Package dependencies found for package directory ${packageDirectory.path}`);
           for (const dependency of dependencies as JsonArray) {
@@ -168,7 +168,7 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
         }
 
         // Removing package from packages flag list --> Used later to log if one of them wasn't found
-        // eslint-disable-next-line @typescript-eslint/prefer-optional-chain
+
         if (packages && packages.has(packageName)) {
           packages.delete(packageName);
         }
@@ -240,7 +240,7 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
 
         // Split arguments to use spawn
         const args: string[] = [];
-        args.push('package:install');
+        args.push('package', 'install');
 
         // USERNAME
         args.push('--target-org');
@@ -252,17 +252,15 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
         args.push(`${packageInfo.packageVersionId}`);
 
         // INSTALLATION KEY
-        // eslint-disable-next-line @typescript-eslint/prefer-optional-chain
+
         if (installationKeys && installationKeys[i]) {
-          // use -k instead of --installationkey to avoid breaking script between --installationkey and --installation-key
-          // in case scripts still use sfdx instead of sf v2
-          args.push('-k');
+          args.push('--installation-key');
           args.push(`${installationKeys[i]}`);
         }
 
         // SECURITY TYPE
         if (flags.securitytype) {
-          args.push('--securitytype');
+          args.push('--security-type');
           args.push(`${flags.securitytype}`);
         }
 
@@ -299,7 +297,7 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
             packageInfo.versionNumber === undefined ? '' : ' ' + packageInfo.versionNumber
           }`
         );
-        await childProcess.spawn('sfdx', args, { stdio: 'inherit' });
+        await spawnCommand('sf', args);
 
         this.log('\n');
 

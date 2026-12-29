@@ -29,10 +29,11 @@ export default class TexeiSourceFlowConvert extends SfCommand<TexeiSourceFlowCon
     'save-to-file-name': Flags.string({
       char: 's',
       required: false,
-      summary: messages.getMessage('flags.path.save-to-file-name'),
+      summary: messages.getMessage('flags.save-to-file-name.summary'),
     }),
   };
 
+  // eslint-disable-next-line complexity
   public async run(): Promise<TexeiSourceFlowConvertResult> {
     const { flags } = await this.parse(TexeiSourceFlowConvert);
 
@@ -139,7 +140,7 @@ export default class TexeiSourceFlowConvert extends SfCommand<TexeiSourceFlowCon
 
       // Writing the new flow;
       const builder = new XMLBuilder(xmlParserBuilderOptions);
-      const flowXml = builder.build(flowJson) as string;
+      const flowXml = builder.build(flowJson);
 
       if (flags['save-to-file-name']) {
         const newFlowName = flags['save-to-file-name'].endsWith('.flow-meta.xml')

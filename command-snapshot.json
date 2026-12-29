@@ -1,0 +1,257 @@
+[
+  {
+    "alias": [],
+    "command": "texei:contractstatus:value:add",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["a", "l", "o", "s"],
+    "flags": ["api-version", "apiname", "flags-dir", "json", "label", "loglevel", "statuscategory", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:cpqsettings:set",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["f", "o"],
+    "flags": ["api-version", "flags-dir", "inputfile", "json", "loglevel", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:data:export",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["a", "d", "e", "o", "p", "s"],
+    "flags": [
+      "api-version",
+      "apitype",
+      "dataplan",
+      "exclude-null-fields",
+      "flags-dir",
+      "json",
+      "loglevel",
+      "objects",
+      "outputdir",
+      "target-org"
+    ],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:data:import",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["a", "d", "e", "i", "o", "p"],
+    "flags": [
+      "allornone",
+      "api-version",
+      "dataplan",
+      "flags-dir",
+      "ignoreerrors",
+      "ignoreunavailablefields",
+      "inputdir",
+      "json",
+      "loglevel",
+      "target-org",
+      "verbose"
+    ],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:data:plan:generate",
+    "flagAliases": [],
+    "flagChars": ["d", "s"],
+    "flags": ["flags-dir", "json", "objects", "outputdir"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:debug:lwc:enable",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["o"],
+    "flags": ["api-version", "flags-dir", "json", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:externalcredentials:principals:authenticationparameters:add",
+    "flagAliases": [],
+    "flagChars": ["f", "o"],
+    "flags": ["api-version", "file", "flags-dir", "json", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:org:contractfieldhistory:fix",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["o"],
+    "flags": ["api-version", "flags-dir", "json", "loglevel", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:org:shape:extract",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["d", "o", "s"],
+    "flags": ["api-version", "flags-dir", "json", "outputdir", "scope", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:package:dependencies:install",
+    "flagAliases": ["apiversion", "targetdevhubusername", "targetusername", "u"],
+    "flagChars": ["a", "b", "k", "n", "o", "p", "r", "s", "t", "v", "w"],
+    "flags": [
+      "apexcompile",
+      "api-version",
+      "branch",
+      "flags-dir",
+      "installationkeys",
+      "json",
+      "loglevel",
+      "namespaces",
+      "noprompt",
+      "packages",
+      "securitytype",
+      "target-dev-hub",
+      "target-org",
+      "upgrade-type",
+      "wait"
+    ],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:picklist:create",
+    "flagAliases": [],
+    "flagChars": ["a", "d", "l", "p", "t"],
+    "flags": ["apiname", "flags-dir", "inputdir", "json", "label", "loglevel", "outputdir", "type"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:picklist:restrict",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["d", "e", "o"],
+    "flags": ["api-version", "flags-dir", "ignoreerrors", "inputdir", "json", "loglevel", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:picklist:unrestrict",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["e", "o"],
+    "flags": ["api-version", "flags-dir", "ignoreerrors", "json", "loglevel", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:profile:clean",
+    "flagAliases": [],
+    "flagChars": ["k", "p"],
+    "flags": ["flags-dir", "json", "keep", "loglevel", "path"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:profile:convert",
+    "flagAliases": [],
+    "flagChars": ["a", "n", "o", "r"],
+    "flags": ["api-version", "flags-dir", "json", "override-api-name", "override-name", "profile-name", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:profile:empty",
+    "flagAliases": [],
+    "flagChars": ["n", "o", "p"],
+    "flags": ["api-version", "flags-dir", "json", "no-prompt", "profile-name", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:sharedactivities:enable",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["o"],
+    "flags": ["api-version", "flags-dir", "json", "loglevel", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:sharingcalc:recalculate",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["o", "s"],
+    "flags": ["api-version", "flags-dir", "json", "loglevel", "scope", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:sharingcalc:resume",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["o", "s", "t"],
+    "flags": ["api-version", "flags-dir", "json", "loglevel", "scope", "target-org", "timeout"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:sharingcalc:suspend",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["o", "s", "t"],
+    "flags": ["api-version", "flags-dir", "json", "loglevel", "scope", "target-org", "timeout"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:skinnyprofile:check",
+    "flagAliases": [],
+    "flagChars": ["p"],
+    "flags": ["flags-dir", "json", "loglevel", "path"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:skinnyprofile:create",
+    "flagAliases": [],
+    "flagChars": ["i", "o", "p"],
+    "flags": ["api-version", "flags-dir", "ignoreerrors", "json", "path", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:skinnyprofile:retrieve",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["o", "t"],
+    "flags": ["api-version", "flags-dir", "json", "loglevel", "target-org", "timeout"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:source:customlabel:replace",
+    "flagAliases": [],
+    "flagChars": ["l", "p", "v"],
+    "flags": ["flags-dir", "json", "label", "loglevel", "path", "value"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:source:flow:convert",
+    "flagAliases": [],
+    "flagChars": ["n", "p", "s"],
+    "flags": ["flags-dir", "json", "name", "path", "save-to-file-name"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:source:layouts:cleanorg",
+    "flagAliases": ["apiversion", "targetdevhubusername", "targetusername", "u"],
+    "flagChars": ["o", "p", "v"],
+    "flags": ["api-version", "flags-dir", "json", "loglevel", "path", "target-dev-hub", "target-org"],
+    "plugin": "texei-sfdx-plugin"
+  },
+  {
+    "alias": [],
+    "command": "texei:user:update",
+    "flagAliases": ["apiversion", "targetusername", "u"],
+    "flagChars": ["o", "v"],
+    "flags": ["api-version", "flags-dir", "json", "loglevel", "target-org", "values"],
+    "plugin": "texei-sfdx-plugin"
+  }
+]
