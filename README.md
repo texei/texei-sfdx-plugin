@@ -26,6 +26,32 @@ Install npm modules: `yarn install`
 
 Link the plugin: `sf plugins link ./`
 
+## Commands using a browser
+
+Some commands change settings that have no API, by driving the Salesforce setup pages with a browser ([Puppeteer](https://pptr.dev)):
+
+- `sf texei contractstatus value add`
+- `sf texei cpqsettings set`
+- `sf texei org contractfieldhistory fix`
+- `sf texei sharedactivities enable`
+- `sf texei sharingcalc suspend`, `resume` and `recalculate`
+
+Installing the plugin downloads the browser they use. Set `BROWSER_DEBUG=true` to see the browser while a command runs.
+
+### Docker and Alpine Linux
+
+The downloaded browser doesn't run on Alpine Linux, and it needs system libraries that small Docker images don't have. In these cases, install Chromium with the package manager of the image and tell Puppeteer to use it:
+
+```dockerfile
+RUN apk add --no-cache chromium nodejs npm
+
+# Don't download a browser when installing the plugin, use the one of the image
+ENV PUPPETEER_SKIP_DOWNLOAD="true"
+ENV PUPPETEER_EXECUTABLE_PATH="/usr/bin/chromium-browser"
+```
+
+Both variables must be set before installing the plugin. The path of Chromium depends on the image: check it with `which chromium chromium-browser`.
+
 ## Documentation
 
 https://texei.github.io/texei-sfdx-plugin
