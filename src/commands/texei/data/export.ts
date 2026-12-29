@@ -149,10 +149,15 @@ export default class Export extends SfCommand<ExportResult> {
 
     const sObjectLabel = describeResult.label;
 
-    // If sObject can't be created, don't export it and throw an error
+    // If sObject can't be created, it couldn't be imported: don't export it and throw an error
     if (!describeResult.createable) {
       throw new SfError(
-        `Object ${sObjectLabel} can't be created (see Salesforce documentation), so you shoudn't export it.`
+        `Object ${sObjectLabel} (${sobject.name}) can't be created by the user of this org, so its records couldn't be imported and it is not exported.`,
+        'ObjectNotCreateable',
+        [
+          'Check that the user has the permission to create these records. Some objects need a specific one: Campaign needs the "Marketing User" checkbox on the user, for instance.',
+          "If Salesforce doesn't allow creating records of this object at all, remove it from the objects to export.",
+        ]
       );
     }
 
