@@ -22,6 +22,7 @@ import { JsonArray, JsonMap } from '@salesforce/ts-types';
 import { Messages, SfProjectJson, SfError } from '@salesforce/core';
 import { spawnCommand } from '../../../../shared/spawnCommand.js';
 import { getPackageNumbers } from '../../../../shared/installationKeys.js';
+import { getPackageVersionQueries } from '../../../../shared/packageVersionQueries.js';
 
 const packageIdPrefix = '0Ho';
 const packageVersionIdPrefix = '04t';
@@ -59,7 +60,12 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
       description: messages.getMessage('flags.installationkeys.description'),
       required: false,
     }),
-    branch: Flags.string({ char: 'b', summary: messages.getMessage('flags.branch.summary'), required: false }),
+    branch: Flags.string({
+      char: 'b',
+      summary: messages.getMessage('flags.branch.summary'),
+      description: messages.getMessage('flags.branch.description'),
+      required: false,
+    }),
     packages: Flags.string({ char: 'p', summary: messages.getMessage('flags.packages.summary'), required: false }),
     securitytype: Flags.string({
       char: 's',
@@ -154,7 +160,13 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
 
             packageInfo.dependentPackage = dependentPackage;
             packageInfo.versionNumber = versionNumber;
-            const packageVersionId = await this.getPackageVersionId(dependentPackage, versionNumber, namespaces, flags);
+            const packageVersionId = await this.getPackageVersionId(
+              dependentPackage,
+              versionNumber,
+              namespaces,
+              flags,
+              dependencyInfo.branch as string | undefined
+            );
             if (packageVersionId != null) {
               packageInfo.packageVersionId = packageVersionId;
               // @ts-ignore: TODO: working code, but look at TS warning
@@ -321,8 +333,7 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
     return { message: result };
   }
 
-  // eslint-disable-next-line class-methods-use-this
-  private async getPackageVersionId(name: string, version: string, namespaces, flags) {
+  private async getPackageVersionId(name: string, version: string, namespaces, flags, dependencyBranch?: string) {
     let packageId = null;
     // Keeping original name so that it can be used in error message if needed
     let packageName = name;
@@ -339,40 +350,32 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
       packageId = packageName;
     } else if (packageName.startsWith(packageIdPrefix)) {
       // Get Package version id from package + versionNumber
-      const vers = version.split('.');
-      let query = 'Select SubscriberPackageVersionId, IsPasswordProtected, IsReleased, Package2.NamespacePrefix ';
-      query += 'from Package2Version ';
-      query += `where Package2Id='${packageName}' and MajorVersion=${vers[0]} and MinorVersion=${vers[1]} and PatchVersion=${vers[2]} and IsDeprecated = false `;
-
-      if (namespaces != null) {
-        query += ` and Package2.NamespacePrefix IN ('${namespaces.join("','")}')`;
-      }
-
-      // If Build Number is RELEASED, filter on IsReleased
-      // eslint-disable-next-line eqeqeq
-      if (vers[3] == 'RELEASED') {
-        query += 'and IsReleased=true ';
-      }
-      // If Build Number isn't set to LATEST, look for the exact Package Version
-      else if (vers[3] !== 'LATEST') {
-        query += `and BuildNumber=${vers[3]} `;
-      }
-
-      // If Branch is specified, use it to filter
-      if (flags.branch) {
-        query += `and Branch='${flags.branch.trim()}' `;
-      }
-
-      query += ' ORDER BY BuildNumber DESC Limit 1';
+      const queries = getPackageVersionQueries({
+        packageId: packageName,
+        versionNumber: version,
+        namespaces,
+        dependencyBranch,
+        flagBranch: flags.branch,
+      });
 
       // Query DevHub to get the expected Package2Version
       // Check there is a DevHub
       if (flags['target-dev-hub'] !== undefined) {
         const connDevHub = flags['target-dev-hub'].getConnection(flags['api-version']);
-        const resultPackageId = await connDevHub.tooling.query(query);
+        // Queries are sorted by preference: the first one returning a version wins
+        for (const { query, fallback, branch } of queries) {
+          const resultPackageId = await connDevHub.tooling.query(query);
 
-        if (resultPackageId.size > 0) {
-          packageId = resultPackageId.records[0].SubscriberPackageVersionId;
+          if (resultPackageId.records.length > 0) {
+            packageId = resultPackageId.records[0].SubscriberPackageVersionId;
+
+            if (fallback === 'noBranch') {
+              this.log(messages.getMessage('info.noVersionOnBranch', [name, version, branch]));
+            } else if (fallback === 'anyBranch') {
+              this.warn(messages.getMessage('warning.onlyVersionsOnBranches', [name, version]));
+            }
+            break;
+          }
         }
       } else {
         throw new SfError('No default dev hub found. Use -v or --target-dev-hub to specify an environment.');
