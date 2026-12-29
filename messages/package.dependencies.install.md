@@ -10,7 +10,7 @@ installation keys of the key-protected packages, with the number of each package
 
 Nothing in sfdx-project.json says which packages need an installation key, so each key is given with the number of its package, in quotes and separated by spaces: "1:MyPackage1Key 3:MyPackage3Key". Packages without a key can be left out or written without a key ("2:").
 
-Packages are numbered in the order they are installed, which is the order of the list displayed by the command. Packages that are skipped don't count: the ones already installed in the org, and the ones already installed for a previous package directory when several directories have the same dependency.
+The number of a package is its position in the list displayed by the command, whether it is already installed in the org or not. A package listed for several package directories has a single number, the one of its first position.
 
 In a project with several package directories, the numbers are easier to find when installing the dependencies of one package at a time, with the --packages flag.
 
