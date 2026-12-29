@@ -10,18 +10,20 @@ copyright: >-
   target="_blank">sfdx-hardis</a>
 theme:
   name: material
+  variant: classic
   custom_dir: docs/overrides
   features:
     - navigation.instant
   palette:
-    primary: light blue
+    primary: custom
 markdown_extensions:
   - pymdownx.emoji:
-      emoji_index: !!python/name:materialx.emoji.twemoji
-      emoji_generator: !!python/name:materialx.emoji.to_svg
+      emoji_index: !!python/name:zensical.extensions.emoji.twemoji
+      emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
   - pymdownx.snippets:
       base_path: docs
       check_paths: true
+      restrict_base_path: false
   - mdx_truly_sane_lists
   - attr_list
 extra_javascript:
