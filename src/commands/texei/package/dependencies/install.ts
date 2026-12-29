@@ -43,6 +43,7 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
 
   public static readonly examples = [
     '$ sf texei package dependencies install --target-org MyScratchOrg --target-dev-hub MyDevHub -k "1:MyPackage1Key 2: 3:MyPackage3Key" -b "DEV"',
+    '$ sf texei package dependencies install --target-org MyScratchOrg --target-dev-hub MyDevHub --packages core -k "2:KeyOfTheSecondDependencyOfCore"',
   ];
 
   public static readonly requiresProject = true;
@@ -54,6 +55,7 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
     installationkeys: Flags.string({
       char: 'k',
       summary: messages.getMessage('flags.installationkeys.summary'),
+      description: messages.getMessage('flags.installationkeys.description'),
       required: false,
     }),
     branch: Flags.string({ char: 'b', summary: messages.getMessage('flags.branch.summary'), required: false }),
@@ -211,7 +213,9 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
 
           if (!key) {
             // Format is not correct, throw an error
-            throw new SfError('Installation Key should have this format: 1:MyPackage1Key 2: 3:MyPackage3Key');
+            throw new SfError(
+              'Installation keys should have this format: "1:MyPackage1Key 2: 3:MyPackage3Key", where each number is the position of the package among the ones installed by the command'
+            );
           }
           if (installationKeys[key]) {
             // Don't assume last overrides
