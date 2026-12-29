@@ -18,6 +18,7 @@ import {
   optionalHubFlagWithDeprecations,
   loglevel,
 } from '@salesforce/sf-plugins-core';
+import { ux } from '@oclif/core';
 import { JsonArray, JsonMap } from '@salesforce/ts-types';
 import { Connection, Lifecycle, Messages, SfProjectJson, SfError } from '@salesforce/core';
 import { Duration } from '@salesforce/kit';
@@ -316,10 +317,16 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
     lifecycle.on(PackageEvents.install.warning, async (warning: string) => {
       this.warn(warning);
     });
-    // eslint-disable-next-line @typescript-eslint/require-await
-    lifecycle.on(PackageEvents.install.status, async (installRequest: { Status: string }) => {
-      this.spinner.status = installRequest.Status;
-    });
+    // The status is only displayed by the animated spinner, which updates its line. Outside of a terminal
+    // (CI job, output written to a file), each status would be written on the same line as the next message
+    if (ux.action.type === 'spinner') {
+      // eslint-disable-next-line @typescript-eslint/require-await
+      lifecycle.on(PackageEvents.install.status, async (installRequest: { Status: string }) => {
+        if (this.spinner.status !== installRequest.Status) {
+          this.spinner.status = installRequest.Status;
+        }
+      });
+    }
 
     try {
       // A version that was just created can take a few minutes to be available in the org
