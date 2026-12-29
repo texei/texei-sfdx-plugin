@@ -316,10 +316,6 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
     lifecycle.on(PackageEvents.install.warning, async (warning: string) => {
       this.warn(warning);
     });
-    // eslint-disable-next-line @typescript-eslint/require-await
-    lifecycle.on(PackageEvents.install.status, async (installRequest: { Status: string }) => {
-      this.spinner.status = installRequest.Status;
-    });
 
     try {
       // A version that was just created can take a few minutes to be available in the org
@@ -386,9 +382,8 @@ export default class Install extends SfCommand<PackageDependenciesInstallResult>
       this.spinner.stop('Failed.');
       throw error;
     } finally {
-      // Otherwise they would also be called for the next package
+      // Otherwise it would also be called for the next package
       lifecycle.removeAllListeners(PackageEvents.install.warning);
-      lifecycle.removeAllListeners(PackageEvents.install.status);
     }
   }
 
